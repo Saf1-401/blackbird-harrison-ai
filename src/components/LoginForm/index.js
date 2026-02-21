@@ -8,10 +8,13 @@ import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import logo from '../../assets/logo.svg';
+import * as EmailValidator from 'email-validator';
 
 
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [passError, setPassError] = useState(false);
   const validateForm = (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget);
@@ -19,6 +22,19 @@ export default function LoginForm() {
     const password = data.get('password');
 
     // Add validation code here
+    let isValid = true;
+    const passwordRegex =/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+    if (!EmailValidator.validate(email)) {
+      setEmailError("Invalid Email")
+      isValid = false
+    } else {setEmailError(false)}
+
+    if (!passwordRegex.test(password)) {
+      setPassError("min 8 characters long, 1 upper and 1 lower case, 1 digit, 1 special character")
+      isValid = false
+    } else {setPassError(false)}
+
+    return isValid
 
   }
 
@@ -29,8 +45,8 @@ export default function LoginForm() {
       email: data.get('email'),
       password: data.get('password'),
     });
-    validateForm(event);
-    setShowAlert("Login Successful");
+    if (validateForm(event)) {setShowAlert("Login Successful")}
+    else {setShowAlert(false)}
   };
 
   return (
@@ -79,6 +95,8 @@ export default function LoginForm() {
           </Typography>
           <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 1 }}>
             <TextField
+              error={Boolean(emailError)}
+              helperText={emailError}
               margin="normal"
               required
               fullWidth
@@ -89,6 +107,8 @@ export default function LoginForm() {
               autoFocus
             />
             <TextField
+              error={Boolean(passError)}
+              helperText={passError}
               margin="normal"
               required
               fullWidth
